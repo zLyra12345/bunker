@@ -1,0 +1,389 @@
+{
+  "entities": {
+    "Novel": {
+      "title": "Novel",
+      "description": "Volumen 1 de una novela ligera en BunkoTaller.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "genre": {
+          "type": "string",
+          "enum": [
+            "Fantasía / Isekai",
+            "Sobrenatural Urbano",
+            "Comedia Romántica",
+            "Misterio y Suspenso",
+            "Ciencia Ficción",
+            "Fantasía Oscura",
+            "Slice of Life",
+            "Acción y Aventura"
+          ],
+          "maxLength": 60
+        },
+        "logline": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "openingHook": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "centralConflict": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "theme": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "wordGoal": {
+          "type": "integer"
+        },
+        "coverPreset": {
+          "type": "string",
+          "enum": [
+            "fantasy_twilight",
+            "urban_rain",
+            "celestial_garden",
+            "typographic"
+          ],
+          "maxLength": 40
+        },
+        "coverAccent": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "totalWords": {
+          "type": "integer"
+        },
+        "chapterCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "subtitle",
+        "genre",
+        "logline",
+        "openingHook",
+        "centralConflict",
+        "theme",
+        "wordGoal",
+        "coverPreset",
+        "coverAccent",
+        "totalWords",
+        "chapterCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Character": {
+      "title": "Character",
+      "description": "Ficha de personaje perteneciente a una novela.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "novelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "Protagonista",
+            "Deuteragonista",
+            "Antagonista",
+            "Aliado clave",
+            "Mentor",
+            "Secundario recurrente"
+          ],
+          "maxLength": 40
+        },
+        "ageAppearance": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "surfaceDesire": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "internalNeed": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "woundSecret": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "quirkTrait": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "ability": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "protagonistBond": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "order": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "novelId",
+        "name",
+        "role",
+        "ageAppearance",
+        "surfaceDesire",
+        "internalNeed",
+        "woundSecret",
+        "quirkTrait",
+        "ability",
+        "protagonistBond",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorldEntry": {
+      "title": "WorldEntry",
+      "description": "Ficha de construcción de mundo perteneciente a una novela.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "novelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Sistema de Poder / Magia",
+            "Lugar Clave",
+            "Facción o Gremio",
+            "Regla Social / Política",
+            "Objeto o Reliquia",
+            "Historia / Leyenda"
+          ],
+          "maxLength": 60
+        },
+        "sensoryDetails": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "rulesLimits": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "plotImpact": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "order": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "novelId",
+        "title",
+        "category",
+        "sensoryDetails",
+        "rulesLimits",
+        "plotImpact",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Capítulo de la escaleta y manuscrito de una novela (hasta 250 por novela).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "novelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actPhase": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "povCharacterId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "povCharacterName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sceneGoal": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "conflict": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "cliffhanger": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "idea",
+            "esquema",
+            "borrador",
+            "revisado"
+          ],
+          "maxLength": 20
+        },
+        "wordGoal": {
+          "type": "integer"
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 150000
+        },
+        "wordCount": {
+          "type": "integer"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "novelId",
+        "actPhase",
+        "title",
+        "povCharacterId",
+        "povCharacterName",
+        "sceneGoal",
+        "conflict",
+        "cliffhanger",
+        "status",
+        "wordGoal",
+        "content",
+        "wordCount",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/novels/{novelId}": {
+      "schema": {
+        "$ref": "#/entities/Novel"
+      },
+      "description": "Colección principal de novelas pertenecientes a cada autor autenticado."
+    },
+    "/novels/{novelId}/characters/{characterId}": {
+      "schema": {
+        "$ref": "#/entities/Character"
+      },
+      "description": "Subcolección de fichas de personajes de una novela (máx. 100 por consulta)."
+    },
+    "/novels/{novelId}/world/{worldId}": {
+      "schema": {
+        "$ref": "#/entities/WorldEntry"
+      },
+      "description": "Subcolección de fichas de mundo de una novela (máx. 100 por consulta)."
+    },
+    "/novels/{novelId}/chapters/{chapterId}": {
+      "schema": {
+        "$ref": "#/entities/Chapter"
+      },
+      "description": "Subcolección de capítulos y manuscrito de una novela (máx. 250 por novela)."
+    }
+  }
+}

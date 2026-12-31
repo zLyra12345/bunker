@@ -1,0 +1,6 @@
+{
+  "name": "BunkoTaller",
+  "description": "Estudio editorial paso a paso para organizar, estructurar y escribir novelas ligeras (Volumen 1).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

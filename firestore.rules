@@ -1,0 +1,320 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isNovelOwner(novelId) {
+      return isValidId(novelId)
+        && exists(/databases/$(database)/documents/novels/$(novelId))
+        && get(/databases/$(database)/documents/novels/$(novelId)).data.ownerId == request.auth.uid;
+    }
+
+    // 3. Validation Blueprints
+    function isValidGenre(genre) {
+      return genre in [
+        'Fantasía / Isekai',
+        'Sobrenatural Urbano',
+        'Comedia Romántica',
+        'Misterio y Suspenso',
+        'Ciencia Ficción',
+        'Fantasía Oscura',
+        'Slice of Life',
+        'Acción y Aventura'
+      ];
+    }
+
+    function isValidCoverPreset(preset) {
+      return preset in [
+        'fantasy_twilight',
+        'urban_rain',
+        'celestial_garden',
+        'typographic'
+      ];
+    }
+
+    function isValidNovel(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'subtitle', 'genre', 'logline',
+          'openingHook', 'centralConflict', 'theme', 'wordGoal',
+          'coverPreset', 'coverAccent', 'totalWords', 'chapterCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'subtitle', 'genre', 'logline',
+          'openingHook', 'centralConflict', 'theme', 'wordGoal',
+          'coverPreset', 'coverAccent', 'totalWords', 'chapterCount',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.subtitle is string && data.subtitle.size() <= 300
+        && data.genre is string && data.genre.size() <= 60 && isValidGenre(data.genre)
+        && data.logline is string && data.logline.size() <= 600
+        && data.openingHook is string && data.openingHook.size() <= 2000
+        && data.centralConflict is string && data.centralConflict.size() <= 2000
+        && data.theme is string && data.theme.size() <= 600
+        && data.wordGoal is int && data.wordGoal >= 1000 && data.wordGoal <= 10000000
+        && data.coverPreset is string && data.coverPreset.size() <= 40 && isValidCoverPreset(data.coverPreset)
+        && data.coverAccent is string && data.coverAccent.size() <= 32
+        && data.totalWords is int && data.totalWords >= 0 && data.totalWords <= 10000000
+        && data.chapterCount is int && data.chapterCount >= 0 && data.chapterCount <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCharacterRole(role) {
+      return role in [
+        'Protagonista',
+        'Deuteragonista',
+        'Antagonista',
+        'Aliado clave',
+        'Mentor',
+        'Secundario recurrente'
+      ];
+    }
+
+    function isValidCharacter(data, novelId) {
+      return data.keys().hasAll([
+          'ownerId', 'novelId', 'name', 'role', 'ageAppearance',
+          'surfaceDesire', 'internalNeed', 'woundSecret', 'quirkTrait',
+          'ability', 'protagonistBond', 'order', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'novelId', 'name', 'role', 'ageAppearance',
+          'surfaceDesire', 'internalNeed', 'woundSecret', 'quirkTrait',
+          'ability', 'protagonistBond', 'order', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.novelId)
+        && data.novelId == novelId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.role is string && data.role.size() <= 40 && isValidCharacterRole(data.role)
+        && data.ageAppearance is string && data.ageAppearance.size() <= 600
+        && data.surfaceDesire is string && data.surfaceDesire.size() <= 800
+        && data.internalNeed is string && data.internalNeed.size() <= 800
+        && data.woundSecret is string && data.woundSecret.size() <= 800
+        && data.quirkTrait is string && data.quirkTrait.size() <= 600
+        && data.ability is string && data.ability.size() <= 400
+        && data.protagonistBond is string && data.protagonistBond.size() <= 800
+        && data.order is int && data.order >= 0 && data.order <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorldCategory(category) {
+      return category in [
+        'Sistema de Poder / Magia',
+        'Lugar Clave',
+        'Facción o Gremio',
+        'Regla Social / Política',
+        'Objeto o Reliquia',
+        'Historia / Leyenda'
+      ];
+    }
+
+    function isValidWorldEntry(data, novelId) {
+      return data.keys().hasAll([
+          'ownerId', 'novelId', 'title', 'category',
+          'sensoryDetails', 'rulesLimits', 'plotImpact',
+          'order', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'novelId', 'title', 'category',
+          'sensoryDetails', 'rulesLimits', 'plotImpact',
+          'order', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.novelId)
+        && data.novelId == novelId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.category is string && data.category.size() <= 60 && isValidWorldCategory(data.category)
+        && data.sensoryDetails is string && data.sensoryDetails.size() <= 2000
+        && data.rulesLimits is string && data.rulesLimits.size() <= 2000
+        && data.plotImpact is string && data.plotImpact.size() <= 2000
+        && data.order is int && data.order >= 0 && data.order <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChapterStatus(status) {
+      return status in ['idea', 'esquema', 'borrador', 'revisado'];
+    }
+
+    function isValidChapter(data, novelId) {
+      return data.keys().hasAll([
+          'ownerId', 'novelId', 'actPhase', 'title',
+          'povCharacterId', 'povCharacterName', 'sceneGoal',
+          'conflict', 'cliffhanger', 'status', 'wordGoal',
+          'content', 'wordCount', 'order', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'novelId', 'actPhase', 'title',
+          'povCharacterId', 'povCharacterName', 'sceneGoal',
+          'conflict', 'cliffhanger', 'status', 'wordGoal',
+          'content', 'wordCount', 'order', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.novelId)
+        && data.novelId == novelId
+        && data.actPhase is string && data.actPhase.size() <= 120
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.povCharacterId is string && data.povCharacterId.size() <= 128
+        && data.povCharacterName is string && data.povCharacterName.size() <= 120
+        && data.sceneGoal is string && data.sceneGoal.size() <= 1200
+        && data.conflict is string && data.conflict.size() <= 1200
+        && data.cliffhanger is string && data.cliffhanger.size() <= 1200
+        && data.status is string && data.status.size() <= 20 && isValidChapterStatus(data.status)
+        && data.wordGoal is int && data.wordGoal >= 100 && data.wordGoal <= 20000
+        && data.content is string && data.content.size() <= 150000
+        && data.wordCount is int && data.wordCount >= 0 && data.wordCount <= 200000
+        && data.order is int && data.order >= 0 && data.order <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /novels/{novelId} {
+      allow get: if isVerified() && isValidId(novelId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(novelId)
+        && isValidNovel(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(novelId)
+        && isValidNovel(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'subtitle', 'genre', 'logline', 'openingHook',
+            'centralConflict', 'theme', 'wordGoal', 'coverPreset', 'coverAccent', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['totalWords', 'chapterCount', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'subtitle', 'genre', 'logline', 'openingHook',
+            'centralConflict', 'theme', 'wordGoal', 'coverPreset', 'coverAccent',
+            'totalWords', 'chapterCount', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerified() && isValidId(novelId) && existing().ownerId == request.auth.uid;
+
+      match /characters/{characterId} {
+        allow get: if isVerified() && isValidId(characterId) && existing().ownerId == request.auth.uid && isNovelOwner(novelId);
+        allow list: if isVerified() && existing().ownerId == request.auth.uid && isNovelOwner(novelId);
+        allow create: if isVerified()
+          && isValidId(characterId)
+          && isValidCharacter(incoming(), novelId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isNovelOwner(novelId);
+        allow update: if isVerified()
+          && isValidId(characterId)
+          && isValidCharacter(incoming(), novelId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().novelId == existing().novelId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isNovelOwner(novelId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'role', 'ageAppearance', 'surfaceDesire',
+            'internalNeed', 'woundSecret', 'quirkTrait', 'ability',
+            'protagonistBond', 'order', 'updatedAt'
+          ]);
+        allow delete: if isVerified() && isValidId(characterId) && existing().ownerId == request.auth.uid && isNovelOwner(novelId);
+      }
+
+      match /world/{worldId} {
+        allow get: if isVerified() && isValidId(worldId) && existing().ownerId == request.auth.uid && isNovelOwner(novelId);
+        allow list: if isVerified() && existing().ownerId == request.auth.uid && isNovelOwner(novelId);
+        allow create: if isVerified()
+          && isValidId(worldId)
+          && isValidWorldEntry(incoming(), novelId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isNovelOwner(novelId);
+        allow update: if isVerified()
+          && isValidId(worldId)
+          && isValidWorldEntry(incoming(), novelId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().novelId == existing().novelId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isNovelOwner(novelId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'sensoryDetails',
+            'rulesLimits', 'plotImpact', 'order', 'updatedAt'
+          ]);
+        allow delete: if isVerified() && isValidId(worldId) && existing().ownerId == request.auth.uid && isNovelOwner(novelId);
+      }
+
+      match /chapters/{chapterId} {
+        allow get: if isVerified() && isValidId(chapterId) && existing().ownerId == request.auth.uid && isNovelOwner(novelId);
+        allow list: if isVerified() && existing().ownerId == request.auth.uid && isNovelOwner(novelId);
+        allow create: if isVerified()
+          && isValidId(chapterId)
+          && isValidChapter(incoming(), novelId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isNovelOwner(novelId);
+        allow update: if isVerified()
+          && isValidId(chapterId)
+          && isValidChapter(incoming(), novelId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().novelId == existing().novelId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isNovelOwner(novelId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['order', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['content', 'wordCount', 'status', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'actPhase', 'title', 'povCharacterId', 'povCharacterName',
+              'sceneGoal', 'conflict', 'cliffhanger', 'status', 'wordGoal', 'order', 'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'actPhase', 'title', 'povCharacterId', 'povCharacterName',
+              'sceneGoal', 'conflict', 'cliffhanger', 'status', 'wordGoal',
+              'content', 'wordCount', 'order', 'updatedAt'
+            ])
+          );
+        allow delete: if isVerified() && isValidId(chapterId) && existing().ownerId == request.auth.uid && isNovelOwner(novelId);
+      }
+    }
+  }
+}
